@@ -1,0 +1,46 @@
+{
+  "source_pdf": "docs/original-report.pdf",
+  "source_pdf_filename": "MMA_project_proposal_report.pdf",
+  "source_pdf_sha256": "a7424d42b297ce260e6df50cca753b4fe1139d629cc4eec40345010175bc9d49",
+  "pdf_page_count": 6,
+  "pdf_image_count": 2,
+  "supplied_photo_count": 2,
+  "original_sketch": "firmware/original_testing/original_testing.ino",
+  "original_sketch_source_filename": "testing.ino",
+  "original_sketch_sha256": "ff3f3955e78217865152b18a5c2350f7adf7de58d99ade1823a0f2d35c4d43fc",
+  "images": [
+    {
+      "file": "assets/images/mist-emblem.png",
+      "source": "docs/original-report.pdf",
+      "pdf_page": 1,
+      "pdf_image_xref": 23,
+      "width": 221,
+      "height": 206,
+      "sha256": "8cb07c7142aa9059f8991b278f488a3ea14d747a7afe34eb2315e7d19e8b9d5a"
+    },
+    {
+      "file": "assets/images/original-flowchart.jpeg",
+      "source": "docs/original-report.pdf",
+      "pdf_page": 5,
+      "pdf_image_xref": 10,
+      "width": 1146,
+      "height": 1472,
+      "sha256": "2dbb8558f7de81ca1b3fd0872f58cef4a3a45f67531f277bfc4eb897891dd8a3"
+    },
+    {
+      "file": "assets/images/prototype-top-view.jpg",
+      "source_filename": "IMG20240914205426.jpg",
+      "width": 3000,
+      "height": 4000,
+      "sha256": "47e7c8e0181607c4d52ac55be76beea10d262e2848db3f37b9972c29a843debf"
+    },
+    {
+      "file": "assets/images/prototype-front-view.jpg",
+      "source_filename": "IMG20240914205430.jpg",
+      "width": 3000,
+      "height": 4000,
+      "sha256": "f286df61c175eabd01a07298e57df6b56ba1b9c484687dff171e7b032f456323"
+    }
+  ],
+  "notes": "All PDF images and both supplied JPEGs are included. Original PDF, sketch and supplied photos are byte-identical copies. The emblem is rendered on white to preserve its PDF soft mask; the flowchart is extracted directly."
+}
