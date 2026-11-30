@@ -1,22 +1,14 @@
-# Multi-Functional Wheelchair Prototype — Project Report
+# Multi-Functional Wheelchair — Design and Operation
 
-![MIST emblem from the report cover](../assets/images/mist-emblem.png)
-
-**Military Institute of Science and Technology (MIST)**  
-**Course:** CSE 306 — Microprocessors, Micro-Controllers and Assembly Language Sessional  
-**Group:** B-6  
-**Report date:** 21 May 2024
-
-This Markdown edition covers the entire [six-page report](original-report.pdf), the separately supplied Arduino sketch, and both project photographs. Reported design intentions are distinguished from what is present in the source code. Every image from the PDF and both supplied photographs are embedded below.
+An Arduino-based mobility model with Bluetooth steering, ultrasonic sensing, assisted driving, and joystick input. This guide describes the platform, control modes, hardware, firmware structure, and validation limits.
 
 ## Contents
 
-- [Team](#team)
 - [Introduction](#introduction)
 - [Project objectives](#project-objectives)
-- [Reported functionalities](#reported-functionalities)
+- [Control modes](#control-modes)
 - [Components and estimated cost](#components-and-estimated-cost)
-- [Original flowchart](#original-flowchart)
+- [Control flowchart](#control-flowchart)
 - [Prototype photographs](#prototype-photographs)
 - [Implemented architecture](#implemented-architecture)
 - [Working mechanism](#working-mechanism)
@@ -24,73 +16,49 @@ This Markdown edition covers the entire [six-page report](original-report.pdf), 
 - [Results and limitations](#results-and-limitations)
 - [Future development](#future-development)
 - [Conclusion](#conclusion)
-- [Source material](#source-material)
-
-## Team
-
-| Member | Student ID |
-| --- | --- |
-| Md. Sifat Bin Asad | 202214061 |
-| Mozahidul Haque Shoyeb | 202214071 |
-| Ramisa Rahman | 202214081 |
-| Shayla Mostafiz Samara | 202214099 |
-
-The supplied report names the members but does not assign individual contribution roles.
-
-*Source: PDF page 1.*
 
 ## Introduction
 
 The project explores a small wheelchair model that combines user-directed driving with obstacle sensing. Its motivation is to demonstrate several control methods within one mobility platform: wireless manual commands, autonomous reactions to nearby obstacles, and assisted control that considers both user input and sensor readings.
 
-An Arduino Uno processes the controls and drives two motor channels. The report identifies Bluetooth communication and ultrasonic ranging as the main interfaces. The separately supplied code also implements a two-axis joystick, visible on the armrest in the project photographs.
+An Arduino Uno processes the controls and drives two motor channels. Bluetooth communication and ultrasonic ranging provide the wireless and distance interfaces. A two-axis joystick on the armrest provides local input.
 
-The source report presents the project as a way to investigate greater independence and convenience. The supplied material does not establish load capacity, passenger suitability, or verified collision prevention.
-
-*Source: PDF page 2; `testing.ino`; supplied photographs.*
+The platform explores multiple control methods for mobility assistance. Load capacity, passenger suitability, and collision-prevention performance have not been validated.
 
 ## Project objectives
 
-The report lists these objectives:
+The project objectives are:
 
 - Build a functional model controlled manually from a Bluetooth device.
 - Explore autonomous movement and obstacle avoidance.
 - Combine manual driving with obstacle-related assistance in a mixed mode.
 - Improve usability through proposed speed adjustment, battery monitoring, and an emergency-stop function.
 
-The first three objectives have corresponding routines in the code, with differences described below. User-adjustable speed, battery monitoring, and a dedicated emergency-stop input are absent from the supplied implementation.
+The first three objectives have corresponding routines in the code, with differences described below. User-adjustable speed, battery monitoring, and a dedicated emergency-stop input are absent from the current implementation.
 
-*Source: PDF page 2.*
-
-## Reported functionalities
+## Control modes
 
 ### Manual mode
 
-The report describes forward, backward, left, and right commands from a Bluetooth application, along with user-adjustable speed and feedback about motion. In the implementation, manual mode accepts single-character serial commands and uses a fixed movement PWM value of 160. Serial messages provide diagnostics and direction strings, but the program does not measure speed or implement a structured application-feedback protocol.
+Bluetooth commands select forward, reverse, left, right, or stop. Movement uses fixed PWM 160. Serial messages provide diagnostics without measured-speed feedback.
 
 ### Autonomous mode
 
-The report describes a predefined path and dynamic adjustment around obstacles. The code implements reactive obstacle avoidance: it reads four distances, moves forward when the front reading is at least 25 cm, and otherwise selects a turn or reverse routine based on clearance. There is no stored route, map, waypoint list, or path-planning algorithm.
+Four ultrasonic readings drive a reactive obstacle-response routine. The model moves forward when the front reading is at least 25 cm; otherwise, clearance determines a turn or reverse response. No route, map, or waypoint list is stored.
 
-### Mixed or safety mode
+### Assisted mode
 
-The report describes temporarily switching to autonomous avoidance when an obstacle blocks a manually requested movement, followed by a return to manual control. The active `safety()` routine instead checks the distance for the requested direction and either issues that motion or stops. It does not call `obstacleAvoidance()` to make a detour.
+The active `safety()` routine checks the sensor for the requested direction. It permits movement when that reading is at least 20 cm and stops otherwise. It does not select an autonomous detour.
 
-### Additional reported features
+### Joystick mode
 
-The report lists speed adjustment and an emergency-stop button. The components budget also includes an emergency-stop button. No button pin or button-reading logic appears in the sketch. `S` stops the motors in manual mode, but it is not a global emergency-stop command across all four modes.
-
-### Joystick extension in the code
-
-The supplied sketch includes a fourth mode that reads A0 and A1. This mode is not described in the PDF's mode sections or flowchart. It selects directions using analog thresholds and calls the same motor functions as the other modes; it does not check ultrasonic clearance before movement.
-
-*Source: PDF pages 3–4; code functions `control()`, `obstacleAvoidance()`, `safety()`, and `joystickControl()`.*
+Analog readings on A0/A1 select directions using fixed thresholds. This mode uses the shared motor functions without ultrasonic clearance gating or proportional speed control.
 
 ## Components and estimated cost
 
-The following table reproduces the report's estimated budget in Bangladeshi taka, denoted `tk` in the PDF. It is a historical project estimate, not a current price list or a confirmed as-built bill of materials.
+The following table records the estimated component budget in Bangladeshi taka (Tk). It is a historical estimate and may differ from the assembled configuration.
 
-| Component | Specification in report | Budget quantity | Estimated unit cost (Tk) | Estimated line cost (Tk) |
+| Component | Specification | Budget quantity | Estimated unit cost (Tk) | Estimated line cost (Tk) |
 | --- | --- | ---: | ---: | ---: |
 | Arduino Uno | ATmega328P-based microcontroller board | 1 | 1,100 | 1,100 |
 | Bluetooth module | HC-05 serial Bluetooth module | 1 | 350 | 350 |
@@ -105,41 +73,39 @@ The listed line costs sum to **6,350 Tk**, matching the printed total.
 
 The implementation defines **four** ultrasonic trigger/echo pairs, while the budget prices only **two** sensors. The joystick used in the code and shown in the photos has no budget line. Chassis/body materials, wheels, wiring, regulators, and mounting costs are not itemized. The emergency-stop button is budgeted but has no corresponding software input. These differences are retained as source gaps rather than silently changing the original estimate.
 
-*Source: PDF page 4; code pin declarations.*
+## Control flowchart
 
-## Original flowchart
-
-![Original flowchart from PDF page 5](../assets/images/original-flowchart.jpeg)
+![Three-mode concept flowchart](../assets/images/original-flowchart.jpeg)
 
 The flowchart shows initialization, waiting for Bluetooth, starting in manual mode, receiving a mode-switch command, and branching into manual, autonomous, or safety mode. It then checks for an end command and either repeats or shuts down.
 
 Within the autonomous branch it shows movement in a predefined direction, obstacle checking, a turn when necessary, and continuing forward. In safety mode it shows a movement command, obstacle checking, a temporary autonomous turn, and a return to safety mode.
 
-This is the original design diagram. The code starts serial communication and enters manual mode but does not wait for a confirmed Bluetooth connection. It has no explicit end/shutdown command, predefined route, or automatic safety-mode detour. Joystick mode exists only in the supplied sketch.
+This concept diagram covers three modes. The current firmware also includes joystick control. It starts in manual mode without waiting for a confirmed Bluetooth connection and does not implement the diagram’s shutdown command, predefined route, or assisted-mode detour.
 
 ## Prototype photographs
 
-Both photographs were supplied separately from the PDF and are included without resizing or editing the original files.
+The photographs show the assembled model and its external controls.
 
 ### Front view
 
 ![Front view of the wheelchair model and its sensor openings](../assets/images/prototype-front-view.jpg)
 
-Original filename: `IMG20240914205430.jpg`. The model has a white chair-shaped body, an armrest joystick, and visible ultrasonic sensor openings around the lower body. Internal wiring and motor specifications cannot be established from this view.
+The model has a white chair-shaped body, an armrest joystick, and visible ultrasonic sensor openings around the lower body. Internal wiring and motor specifications cannot be established from this view.
 
 ### Higher view
 
 ![Higher view of the prototype seat, armrests, joystick, and lower body](../assets/images/prototype-top-view.jpg)
 
-Original filename: `IMG20240914205426.jpg`. This angle shows the seat, backrest, armrest-mounted joystick, and lower sensor openings. The filenames are retained in the asset manifest for provenance; they are not used to establish the date or conditions of a performance test.
+This angle shows the seat, backrest, armrest-mounted joystick, and lower sensor openings.
 
 ## Implemented architecture
 
-The following diagram is an editorial reconstruction from the code and component list. No original circuit or system diagram was supplied.
+The following logical diagram shows the input interfaces and motor-control path.
 
 ```mermaid
 flowchart LR
-    App[Bluetooth controller app] --> BT[HC-05 from report]
+    App[Bluetooth controller app] --> BT[Bluetooth module]
     BT <--> UART[Uno hardware Serial at 9600 baud]
     Joy[Joystick X and Y] --> ADC[Uno A0 and A1]
     Sonar[Front / right / left / rear ultrasonic pairs] <--> GPIO[Uno trigger and echo pins]
@@ -147,11 +113,11 @@ flowchart LR
     ADC --> Controller
     GPIO --> Controller
     Controller --> PWM[D3 / D5 / D6 / D9 motor signals]
-    PWM --> Driver[L298N from report]
+    PWM --> Driver[Motor driver]
     Driver --> Motors[Two motor channels]
 ```
 
-The HC-05 and L298N names come from the report. The pin assignments, baud rate, four ranging channels, joystick inputs, and four PWM outputs come from the code. The exact Bluetooth wiring, module enable settings, motor terminal assignments, and power distribution remain unverified. See [HARDWARE.md](HARDWARE.md).
+The design identifies HC-05 Bluetooth and L298N motor-driver modules. Exact module wiring, enables, motor terminal assignments, and power distribution still need verification. See [HARDWARE.md](HARDWARE.md).
 
 ## Working mechanism
 
@@ -198,9 +164,7 @@ Joystick mode reads A0 as X and A1 as Y. A special check stops when both values 
 
 ## Code organization
 
-The [original sketch](../firmware/original_testing/original_testing.ino) is a byte-identical copy of `testing.ino`. Only its filename changes to match its containing Arduino sketch folder.
-
-The organized edition groups the same global declarations and all 20 functions into:
+The [main sketch](../firmware/multi_functional_wheelchair/multi_functional_wheelchair.ino) groups configuration and 20 functions into:
 
 | File | Contents |
 | --- | --- |
@@ -211,13 +175,13 @@ The organized edition groups the same global declarations and all 20 functions i
 | [SerialControl.ino](../firmware/multi_functional_wheelchair/SerialControl.ino) | Manual command handling and mode-switch helpers |
 | [Modes.ino](../firmware/multi_functional_wheelchair/Modes.ino) | Autonomous, assisted, alternate assisted, and joystick routines |
 
-Formatting and file grouping improve readability. The original statements, function names, comments, pin values, thresholds, and control behavior are retained, including the unused `safety1()` routine and known issues. This documentation conversion does not claim to repair or validate the driving logic.
+The firmware separates configuration, sensing, motor outputs, serial handling, and operating modes. The alternate `safety1()` routine is unused. Current control limitations are described below.
 
 ## Results and limitations
 
 The photographs record a constructed model. The sketch builds for Arduino Uno and contains four control modes. These facts do not establish reliable obstacle avoidance, passenger suitability, or the report's broader safety claims.
 
-The supplied material contains no measured navigation accuracy, obstacle-detection range tests, stopping-distance results, battery-runtime measurements, load tests, wireless-link tests, or user study. Known implementation limits include:
+Navigation accuracy, stopping distance, runtime, load capacity, and wireless reliability have not been quantified. Current implementation limits include:
 
 - Fixed PWM movement with no speed command, encoder feedback, or battery monitor.
 - A recursive reverse helper and long blocking operations.
@@ -229,24 +193,16 @@ The supplied material contains no measured navigation accuracy, obstacle-detecti
 - Four sensors in code versus two in the budget.
 - Assisted-mode behavior that differs from the published flowchart.
 
-The detailed [source audit](SOURCE_NOTES.md#known-code-issues) records these issues so future development can distinguish the original project record from later corrections.
+The [implementation notes](SOURCE_NOTES.md#known-code-issues) describe the control issues in detail.
 
 ## Future development
 
-The report calls for refinements in performance and usability. Based on the supplied objectives and implementation gaps, future work could include implementing the missing speed interface and battery monitor, defining a bounded obstacle-response state machine, making stop/mode changes consistent, validating sensor readings and timeouts, documenting a verified wiring diagram, and measuring behavior on the model.
+Future work could include implementing the missing speed interface and battery monitor, defining a bounded obstacle-response state machine, making stop/mode changes consistent, validating sensor readings and timeouts, documenting a verified wiring diagram, and measuring behavior on the model.
 
-These are future tasks, not features added during this conversion. The hardware and control design would require separate engineering and validation before considering any use beyond the bench-scale prototype.
+These capabilities remain future work. The hardware and control design would require separate engineering and validation before considering any use beyond the bench-scale prototype.
 
 ## Conclusion
 
-The project records an Arduino-based model that combines wireless commands, ultrasonic measurements, and joystick input with two motor-control channels. Its report describes a broader intended mobility system, while the provided sketch captures a more limited experimental implementation. Preserving the PDF, photos, original code, and readable code organization provides a clear foundation for understanding and extending that work.
-
-## Source material
-
-- [Original six-page report](original-report.pdf): `MMA_project_proposal_report.pdf`.
-- [Original sketch copy](../firmware/original_testing/original_testing.ino): supplied as `testing.ino`.
-- Two original JPEGs listed in the [asset manifest](asset-manifest.json).
-
-The report contains no external bibliography. No additional project images, original circuit drawings, mobile application source, or test results were supplied.
+The model brings Bluetooth commands, ultrasonic measurements, and joystick input together through shared motor-control routines. It demonstrates four control modes while leaving response timing, stopping behavior, sensing reliability, and passenger-use suitability for further engineering and validation.
 
 [Back to project overview](../README.md)
